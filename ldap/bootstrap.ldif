@@ -1,0 +1,83 @@
+# admin user
+dn: cn=admin,dc=example,dc=org
+changetype: add
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: admin
+userPassword: adminpassword
+description: LDAP Administrator
+
+# organisational unit for Testers
+dn: ou=Testers,dc=example,dc=org
+changetype: add
+objectClass: organizationalUnit
+ou: Testers
+
+# user: John Doe for Tester department
+dn: uid=johndoe,ou=Testers,dc=example,dc=org
+changetype: add
+objectClass: inetOrgPerson
+cn: John Doe
+sn: Doe
+uid: johndoe
+mail: johndoe@example.org
+userPassword: password123
+
+# organisational unit for Developers
+dn: ou=Developers,dc=example,dc=org
+changetype: add
+objectClass: organizationalUnit
+ou: Developers
+
+# user: Anna Meier for Developer department
+dn: uid=anna.meier,ou=Developers,dc=example,dc=org
+changetype: add
+objectClass: inetOrgPerson
+cn: Anna Meier
+sn: Meier
+uid: anna.meier
+mail: anna.meier@example.org
+userPassword: password456
+
+# organisational unit for Admin
+dn: ou=Admins,dc=example,dc=org
+changetype: add
+objectClass: organizationalUnit
+ou: Admins
+
+# user: Ivan Ivanov for Admin department
+dn: uid=ivan.ivanov,ou=Admins,dc=example,dc=org
+changetype: add
+objectClass: inetOrgPerson
+cn: Ivan Ivanov
+sn: Ivanov
+uid: ivan.ivanov
+mail: ivan.ivanov@example.org
+userPassword: password789
+
+# Groups
+dn: ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: organizationalUnit
+ou: Groups
+
+# Admin group
+dn: cn=admin,ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: groupOfNames
+cn: admin
+member: uid=ivan.ivanov,ou=Admins,dc=example,dc=org
+
+# Developer group
+dn: cn=developer,ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: groupOfNames
+cn: developer
+member: uid=anna.meier,ou=Developers,dc=example,dc=org
+
+# Tester group
+dn: cn=tester,ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: groupOfNames
+cn: tester
+member: uid=johndoe,ou=Testers,dc=example,dc=org

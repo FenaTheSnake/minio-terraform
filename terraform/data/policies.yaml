@@ -1,0 +1,38 @@
+policies:
+  readonly:
+    statements:
+      - effect: Allow
+        actions:
+          - s3:GetObject
+        resources:
+          - "arn:aws:s3:::mybucket/*"
+
+  admin:
+    statements:
+      - effect: Allow
+        actions:
+          - "s3:*"
+        resources:
+          - "*"
+
+  tester:
+    statements:
+      - effect: Allow
+        actions:
+          - "s3:GetObject"
+          - "s3:ListBucket"
+        resources:
+          - "*"
+  
+  developer:
+    statements:
+      - effect: Allow
+        actions:
+          - "s3:GetObject"
+          - "s3:DeleteObject"
+          - "s3:GetObjectAttributes"
+          - "s3:RestoreObject"
+          - "s3:PutObject"
+          - "s3:ListBucket"
+        resources:
+          - "*"
