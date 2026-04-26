@@ -1,5 +1,9 @@
 # === POLICIES
 
+locals {
+  policies_config = yamldecode(file("${path.module}/data/policies.yaml"))
+}
+
 resource "minio_iam_policy" "policies" {
   for_each = local.policies_config.policies
 
@@ -8,65 +12,16 @@ resource "minio_iam_policy" "policies" {
   policy = jsonencode({
     Version   = "2012-10-17"
     Statement = [
-      for stmt in each.value.statements : {
-        Effect   = stmt.effect
-        Action   = stmt.actions
-        Resource = stmt.resources
-      }
+      for stmt in each.value.statements : 
+        merge({
+          Effect    = stmt.effect
+          Action    = stmt.actions
+          Resource  = stmt.resources
+        },
+        lookup(stmt, "conditions", null) != null ? {
+          Condition = stmt.conditions
+        } : {}
+      )
     ]
   })
 }
-
-# resource "minio_iam_policy" "admin" {
-# 	name = "admin"
-# 	policy= <<EOF
-# {
-# 	"Version":"2012-10-17",
-# 	"Statement": [
-# 		{
-# 			"Sid":"Admin",
-# 			"Effect": "Allow",
-# 			"Action": ["s3:*"],
-# 			"Principal":"*",
-# 			"Resource": "arn:aws:s3:::*"
-# 		}
-# 	]
-# }
-# EOF
-# }
-
-# resource "minio_iam_policy" "developer" {
-# 	name = "developer"
-# 	policy= <<EOF
-# {
-# 	"Version":"2012-10-17",
-# 	"Statement": [
-# 		{
-# 			"Sid":"Developer",
-# 			"Effect": "Allow",
-# 			"Action": ["s3:GetObject", "s3:DeleteObject", "s3:GetObjectAttributes", "s3:RestoreObject", "s3:PutObject", "s3:ListBucket"],
-# 			"Principal":"*",
-# 			"Resource": "arn:aws:s3:::*"
-# 		}
-# 	]
-# }
-# EOF
-# }
-
-# resource "minio_iam_policy" "tester" {
-# 	name = "Tester"
-# 	policy= <<EOF
-# {
-# 	"Version":"2012-10-17",
-# 	"Statement": [
-# 		{
-# 			"Sid":"Tester",
-# 			"Effect": "Allow",
-# 			"Action": ["s3:GetObject", "s3:ListBucket"],
-# 			"Principal":"*",
-# 			"Resource": "arn:aws:s3:::*"
-# 		}
-# 	]
-# }
-# EOF
-# }

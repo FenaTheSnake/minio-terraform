@@ -1,0 +1,10 @@
+groups:
+  admin:
+    policies: ["admin"]
+    users: ["alice"]
+  developer:
+    policies: ["developer"]
+    users: ["bob"]
+  tester:
+    policies: ["tester"]
+    users: []

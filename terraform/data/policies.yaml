@@ -6,6 +6,7 @@ policies:
           - s3:GetObject
         resources:
           - "arn:aws:s3:::mybucket/*"
+        conditions:
 
   admin:
     statements:
@@ -14,6 +15,7 @@ policies:
           - "s3:*"
         resources:
           - "*"
+        conditions:
 
   tester:
     statements:
@@ -23,6 +25,7 @@ policies:
           - "s3:ListBucket"
         resources:
           - "*"
+        conditions:
   
   developer:
     statements:
@@ -36,3 +39,18 @@ policies:
           - "s3:ListBucket"
         resources:
           - "*"
+        conditions:
+
+  create_only_prefixed_buckets:
+    statements:
+      - effect: Allow
+        actions:
+          - "s3:CreateBucket"
+          - "s3:GetObject"
+          - "s3:DeleteObject"
+          - "s3:GetObjectAttributes"
+          - "s3:RestoreObject"
+          - "s3:PutObject"
+          - "s3:ListBucket"
+        resources:
+          - "arn:aws:s3:::prefix-*/*"

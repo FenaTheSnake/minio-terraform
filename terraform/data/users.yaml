@@ -1,7 +1,9 @@
-minio_users:
+users:
   alice:
-    access_key: alice_key
-    secret_key: alice_secret
+    access_key: ALICE_ACCESS_KEY
+    secret_key: ALICE_SECRET_KEY
+    status: "enabled"
   bob:
-    access_key: bob_key
-    secret_key: bob_secret
+    access_key: BOB_ACCESS_KEY
+    secret_key: BOB_SECRET_KEY
+    status: "enabled"

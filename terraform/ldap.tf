@@ -27,5 +27,5 @@ resource "minio_iam_ldap_group_policy_attachment" "developer" {
 }
 resource "minio_iam_ldap_group_policy_attachment" "tester" {
 	group_dn = "CN=tester,OU=Groups,DC=example,DC=org"
-	policy_name = minio_iam_policy.policies["tester"].id
+	policy_name = minio_iam_policy.policies["create_only_prefixed_buckets"].id
 }

@@ -1,74 +1,79 @@
 # === GROUPS
 
-resource "minio_iam_group" "admin" {
-	name = "admin"
+locals {
+  groups_config = yamldecode(file("${path.module}/data/groups.yaml"))
+
+  group_policy_pairs = {
+    for pair in flatten([
+      for group_name, group in local.groups_config.groups : [
+        for policy in group.policies : {
+          key    = "${group_name}-${policy}"
+          group  = group_name
+          policy = policy
+        }
+      ]
+    ]) : pair.key => {
+      group  = pair.group
+      policy = pair.policy
+    }
+  }
+  group_users_pairs = {
+    for pair in flatten([
+      for group_name, group in local.groups_config.groups : [
+        for user in group.users : {
+          key    = "${group_name}-${user}"
+          group  = group_name
+          user = user
+        }
+      ]
+    ]) : pair.key => {
+      group  = pair.group
+      user = pair.user
+    }
+  }
 }
 
-resource "minio_iam_group_policy_attachment" "admin" {
-  group_name  = minio_iam_group.admin.name
-  policy_name = minio_iam_policy.policies["admin"].id
+resource "minio_iam_group" "groups" {
+  for_each = local.groups_config.groups
+
+  name = each.key
+}
+resource "minio_iam_group_policy_attachment" "group_policy_attachments" {
+  for_each = local.group_policy_pairs
+
+  group_name  = each.value.group
+  policy_name = each.value.policy
+}
+resource "minio_iam_group_user_attachment" "group_user_attachments" {
+  for_each = local.group_users_pairs
+
+  group_name = each.value.group
+  user_name = each.value.user
 }
 
-resource "minio_iam_group" "developer" {
-	name = "developer"
-}
-
-resource "minio_iam_group_policy_attachment" "developer" {
-  group_name  = minio_iam_group.developer.name
-  policy_name = minio_iam_policy.policies["developer"].id
-}
-
-resource "minio_iam_group" "tester" {
-	name = "tester"
-}
-
-resource "minio_iam_group_policy_attachment" "tester" {
-  group_name  = minio_iam_group.tester.name
-  policy_name = minio_iam_policy.policies["tester"].id
-}
-
-# VAULT
-
-# resource "vault_ldap_auth_backend_group" "minio_tester" {
-#   backend = vault_ldap_auth_backend.default.path
-#   groupname = "tester"
-
-#   policies = ["minio-read"]
+# resource "minio_iam_group" "admin" {
+# 	name = "admin"
 # }
 
-# resource "vault_ldap_auth_backend_group" "minio_developer" {
-#   backend = vault_ldap_auth_backend.default.path
-#   groupname = "developer"
-
-#   policies = ["minio-admin"]
+# resource "minio_iam_group_policy_attachment" "admin" {
+#   group_name  = minio_iam_group.admin.name
+#   policy_name = minio_iam_policy.policies["admin"].id
 # }
 
-# resource "vault_kv_secret_v2" "minio" {
-#   mount = "secret"
-#   name  = "minio/creds"
-
-#   data_json = jsonencode({
-#     access_key = "ADMIN_ACCESS_KEY"
-#     secret_key = "1Q2w3e4r!"
-#   })
+# resource "minio_iam_group" "developer" {
+# 	name = "developer"
 # }
 
-# resource "vault_policy" "minio_read" {
-#   name = "minio-read"
-
-#   policy = <<EOT
-# path "secret/data/minio/creds" {
-#   capabilities = ["read"]
-# }
-# EOT
+# resource "minio_iam_group_policy_attachment" "developer" {
+#   group_name  = minio_iam_group.developer.name
+#   policy_name = minio_iam_policy.policies["developer"].id
 # }
 
-# resource "vault_policy" "minio_admin" {
-#   name = "minio-admin"
-
-#   policy = <<EOT
-# path "secret/data/minio/*" {
-#   capabilities = ["create", "read", "update", "delete", "list"]
+# resource "minio_iam_group" "tester" {
+# 	name = "tester"
 # }
-# EOT
+
+# resource "minio_iam_group_policy_attachment" "tester" {
+#   group_name  = minio_iam_group.tester.name
+#   policy_name = minio_iam_policy.policies["tester"].id
 # }

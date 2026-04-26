@@ -90,11 +90,6 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 	accessKey := data["access_key"].(string)
 	secretKey := data["secret_key"].(string)
 
-	// for k, v := range kvSecret.Data {
-	// 	fmt.Fprintf(w, "key %s value %s", k, v)
-	// }
-	// fmt.Fprintf(w, "AccessKey %s SecretKey %s\n", accessKey, secretKey)
-
 	//--- Connect to MinIO ---
 	minioClient, err := minio.New("127.0.0.1:9000", &minio.Options{
 		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
