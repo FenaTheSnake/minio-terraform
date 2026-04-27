@@ -1,4 +1,4 @@
-# admin user
+# Admin user
 dn: cn=admin,dc=example,dc=org
 changetype: add
 objectClass: simpleSecurityObject
@@ -7,21 +7,38 @@ cn: admin
 userPassword: adminpassword
 description: LDAP Administrator
 
+# Groups unit
+dn: ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: organizationalUnit
+ou: Groups
+
+# === TESTERS
+
 # organisational unit for Testers
 dn: ou=Testers,dc=example,dc=org
 changetype: add
 objectClass: organizationalUnit
 ou: Testers
 
-# user: John Doe for Tester department
-dn: uid=johndoe,ou=Testers,dc=example,dc=org
+# user: Alice for Tester department
+dn: uid=alice,ou=Testers,dc=example,dc=org
 changetype: add
 objectClass: inetOrgPerson
-cn: John Doe
+cn: Alice
 sn: Doe
-uid: johndoe
-mail: johndoe@example.org
+uid: alice
+mail: alicedoe@example.org
 userPassword: password123
+
+# Tester group
+dn: cn=tester,ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: groupOfNames
+cn: tester
+member: uid=alice,ou=Testers,dc=example,dc=org
+
+# === DEVELOPERS
 
 # organisational unit for Developers
 dn: ou=Developers,dc=example,dc=org
@@ -39,6 +56,15 @@ uid: anna.meier
 mail: anna.meier@example.org
 userPassword: password456
 
+# Developer group
+dn: cn=developer,ou=Groups,dc=example,dc=org
+changetype: add
+objectClass: groupOfNames
+cn: developer
+member: uid=anna.meier,ou=Developers,dc=example,dc=org
+
+# === ADMIN
+
 # organisational unit for Admin
 dn: ou=Admins,dc=example,dc=org
 changetype: add
@@ -55,29 +81,9 @@ uid: ivan.ivanov
 mail: ivan.ivanov@example.org
 userPassword: password789
 
-# Groups
-dn: ou=Groups,dc=example,dc=org
-changetype: add
-objectClass: organizationalUnit
-ou: Groups
-
 # Admin group
 dn: cn=admin,ou=Groups,dc=example,dc=org
 changetype: add
 objectClass: groupOfNames
 cn: admin
 member: uid=ivan.ivanov,ou=Admins,dc=example,dc=org
-
-# Developer group
-dn: cn=developer,ou=Groups,dc=example,dc=org
-changetype: add
-objectClass: groupOfNames
-cn: developer
-member: uid=anna.meier,ou=Developers,dc=example,dc=org
-
-# Tester group
-dn: cn=tester,ou=Groups,dc=example,dc=org
-changetype: add
-objectClass: groupOfNames
-cn: tester
-member: uid=johndoe,ou=Testers,dc=example,dc=org
