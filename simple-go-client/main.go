@@ -1,15 +1,12 @@
 package main
 
 import (
-	"context"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 
 	vault "github.com/hashicorp/vault/api"
-	"github.com/minio/minio-go/v7"
-	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 
 var loginTemplate = `
@@ -18,6 +15,8 @@ var loginTemplate = `
 <head><title>LDAP Vault Login</title></head>
 <body>
 	<h2>Vault to MinIO login</h2>
+	<p>Login as user inside 'developer' group to access secret information.</p>
+	<p>in default config you can login as 'anna.meier' 'password456'</p>
 	<form method="POST" action="/login">
 		<label>Username:</label><br>
 		<input type="text" name="username"><br>
@@ -74,31 +73,15 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	client.SetToken(token)
 
-	kvSecret, err := client.Logical().Read(fmt.Sprintf("secret/data/minio/creds/%s", username))
+	kvSecret, err := client.Logical().Read("secret/data/minio/developer/dbpassword")
 	if err != nil || kvSecret == nil {
-		http.Error(w, fmt.Sprintf("Failed to read MinIO creds: %s", err), 500)
+		http.Error(w, fmt.Sprintf("Failed to read secret info: %s", err), 500)
 		return
 	}
 
 	data := kvSecret.Data["data"].(map[string]interface{})
 
-	accessKey := data["access_key"].(string)
-	secretKey := data["secret_key"].(string)
+	secretInfo := data["db_password"].(string)
 
-	minioClient, err := minio.New("127.0.0.1:9000", &minio.Options{
-		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
-		Secure: false, // no HTTPS
-	})
-	if err != nil {
-		http.Error(w, "MinIO connection failed", 500)
-		return
-	}
-
-	_, err = minioClient.ListBuckets(context.Background())
-	if err != nil {
-		http.Error(w, fmt.Sprintf("MinIO login failed: %s", err), 401)
-		return
-	}
-
-	fmt.Fprintf(w, "%s: MinIO access granted\nAccess key: %s\nSecret key: %s", username, accessKey, secretKey)
+	fmt.Fprintf(w, "Secret information: %s", secretInfo)
 }

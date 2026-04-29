@@ -1,7 +1,7 @@
 
 # Minio Terraform infrastructure
 
-Set ups MinIO for object storage, supports LDAP for authentication and Vault for vaildation and policies (WIP)
+Set ups MinIO for object storage, supports LDAP for authentication and Vault for storing secrets available by policies
 
   
 
@@ -9,10 +9,14 @@ Set ups MinIO for object storage, supports LDAP for authentication and Vault for
 
 `terraform/`: all configs for Terraform
 
-`simple-go-client/`: simple http server for testing Vault login (WIP)
+`simple-go-client/`: simple http server for testing Vault login and retrieving secret data
 
 `ldap`: simple LDAP config for testing LDAP login
 
+
+## Terraform config
+MinIO policies can be defined at `data/policies.yaml`  
+MinIO groups and their policies can be defined at `data/groups.yaml`, the policies also will be attached to LDAP groups with the same name.
   
 
 ## Running

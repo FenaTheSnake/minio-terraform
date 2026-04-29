@@ -10,49 +10,51 @@ resource "vault_ldap_auth_backend" "default" {
 	groupfilter = "(member={{.UserDN}})"
 }
 
-# resource "vault_kv_secret_v2" "minio" {
-#   mount = "secret"
-#   name  = "minio/creds"
+# TESTER policy
 
-#   data_json = jsonencode({
-#     access_key = "ADMIN_ACCESS_KEY"
-#     secret_key = "1Q2w3e4r!"
-#   })
-# }
-
-locals {
-  user_config = yamldecode(file("${path.module}/data/users.yaml"))
-}
-
-resource "vault_kv_secret_v2" "minio_users" {
-    for_each = local.user_config.users
-
-    mount = "secret"
-    name  = "minio/creds/${each.key}"
-
-    data_json = jsonencode({
-        access_key = each.value.access_key
-        secret_key = each.value.secret_key
-    })
-}
-
-resource "vault_policy" "minio_user" {
-    for_each = local.user_config.users
-
-    name = "minio-${each.key}"
+resource "vault_policy" "minio_tester" {
+    name = "minio-tester"
 
     policy = <<EOT
-path "secret/data/minio/creds/${each.key}" {
+path "secret/data/minio/tester/*" {
   capabilities = ["read"]
 }
 EOT
 }
 
-resource "vault_ldap_auth_backend_user" "minio_vault_policies" {
-    for_each = local.user_config.users
+resource "vault_ldap_auth_backend_group" "tester" {
+  backend   = vault_ldap_auth_backend.default.path
+  groupname = "tester"
 
-    username = each.key
-    policies = ["minio-${each.key}"]
+  policies = ["minio-tester"]
+}
 
-    backend = vault_ldap_auth_backend.default.path
+# DEVELOPER policy
+
+resource "vault_policy" "minio_developer" {
+    name = "minio-developer"
+
+    policy = <<EOT
+path "secret/data/minio/developer/*" {
+  capabilities = ["create", "read", "update", "list"]
+}
+EOT
+}
+
+resource "vault_ldap_auth_backend_group" "developer" {
+  backend   = vault_ldap_auth_backend.default.path
+  groupname = "developer"
+
+  policies = ["minio-developer"]
+}
+
+# storing some test data available only for developers
+
+resource "vault_kv_secret_v2" "some_test_data" {
+    mount = "secret"
+    name = "minio/developer/dbpassword"
+
+    data_json = jsonencode({
+        db_password = "SECRET_DB_PASSWORD_AVAILABLE_ONLY_FOR_DEVELOPERS"
+    })
 }

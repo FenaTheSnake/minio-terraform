@@ -1,10 +1,9 @@
+# Define groups and their policies.
+# Also attaches these policies to LDAP groups with the same name
 groups:
   admin:
     policies: ["admin"]
-    users: ["alice"]
   developer:
     policies: ["developer"]
-    users: ["bob"]
   tester:
-    policies: ["tester"]
-    users: []
+    policies: ["tester", "create_only_prefixed_buckets"]
